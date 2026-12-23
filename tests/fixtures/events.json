@@ -1,0 +1,427 @@
+[
+ {
+  "event_name": "Игротека по Warhammer 40000 в клубе Единорог",
+  "system_id": 1,
+  "type": 4,
+  "format": 2000,
+  "rounds": 1,
+  "location": 31,
+  "placing_rule": 3,
+  "pairing_rule": 3,
+  "amount": "1000.00",
+  "start_date": "2026-12-24T15:00:00Z",
+  "end_date": "2026-12-24T19:00:00Z",
+  "participant_slots": 18,
+  "lines": 1,
+  "tables_in_line": 20,
+  "elo_rating_enabled": false,
+  "description": "Еженедельные игротеки в клубе Единорог приглашают вас играть, учиться и весело проводить время!\n\nМы рады видеть вас в Клубе Единорог, где подберем вам оппонента, проведем обучающую партию, поможем с правилами, а так же выдадим все необходимое для игры.\nОбычный формат игры - 2000 очков, но если у вас меньше, ничего страшного, мы подберем оппонента и на 1000 очков.\n\nСтоимость 1000р, а при оформлении Boosty на Клубный уровень VIP - бесплатно https://boosty.to/edinorog\n\nЕсли ваши планы изменились, пожалуйста, предупредите заранее!\n\nПо всем вопросам - https://vk.ru/ulixes1395\n",
+  "event_id": 555,
+  "event_created_date": "2026-12-22T13:06:11.482692Z",
+  "event_status": 4,
+  "free_slots": 17,
+  "event_type_code": "solo",
+  "special_settings": {
+   "id": 274,
+   "event_id": 555,
+   "created_at": "2026-12-22T13:09:30.879039Z",
+   "updated_at": "2026-12-22T13:09:30.879039Z",
+   "registration": {
+    "registration_pin": null,
+    "elo_limit": null,
+    "registration_opens_at": null
+   },
+   "visibility": {
+    "roster_edit_locked": false,
+    "roster_hide": true,
+    "points_hide": false,
+    "standings_hide": false,
+    "rating_open": false
+   },
+   "timers": {
+    "pairings_reveal_at": null,
+    "hard_dicedown": false,
+    "tour_deadline_at": null
+   },
+   "game_rules": {
+    "win_starts_on_dif": null,
+    "player_delta_points_view": false,
+    "tables_topcat": false
+   },
+   "group_stage": {
+    "group_stage": false,
+    "group_places": null,
+    "group_rounds": null,
+    "group_top_places": null,
+    "after_group_stage": null
+   },
+   "team_rules": {
+    "team_win_min_threshold": null,
+    "team_win_delta": null,
+    "team_minimal_win": false,
+    "team_win_points": false,
+    "team_game_points_view": false,
+    "team_sort_by_game_points": false,
+    "team_players_limit": null,
+    "team_players_hide": false
+   }
+  },
+  "event_file_links": []
+ },
+ {
+  "event_name": "IceHammer Solo #1",
+  "system_id": 1,
+  "type": 1,
+  "format": 2000,
+  "rounds": 3,
+  "location": 77,
+  "placing_rule": 30,
+  "pairing_rule": 30,
+  "amount": "1300.00",
+  "start_date": "2026-12-26T03:00:00Z",
+  "end_date": "2026-12-26T15:00:00Z",
+  "participant_slots": 20,
+  "lines": 1,
+  "tables_in_line": 10,
+  "elo_rating_enabled": true,
+  "description": "Начало первого тура в 10:00\nОграничение по числу участников - 20 человек.\nСдача ростеров до 23:59 25.12.2026\n\nЧтобы регистрация была подтверждена - нужно добавить ростер. Это произойдет не автоматически, а при подтверждении организатором. \nПри большом количестве желающих принять участие приоритет отдается тем, кто сдал ростер, а не тем, кто раньше подал заявку. Так что не стесняйтесь регистрироваться!\n\nВзнос 1000 рублей + 300 рублей клубного взноса за игровой день.\nОплата взноса производится в день турнира в клубе, предоплаты нет. \n\nБез прокси.\nРасстановки по турам: 1 тур – А, 2 тур – В, 3 тур – С.",
+  "event_id": 533,
+  "event_created_date": "2026-12-10T15:09:04.434051Z",
+  "event_status": 4,
+  "free_slots": 2,
+  "event_type_code": "solo",
+  "special_settings": {
+   "id": 260,
+   "event_id": 533,
+   "created_at": "2026-12-10T15:34:07.624298Z",
+   "updated_at": "2026-12-12T07:02:39.104564Z",
+   "registration": {
+    "registration_pin": null,
+    "elo_limit": null,
+    "registration_opens_at": null
+   },
+   "visibility": {
+    "roster_edit_locked": false,
+    "roster_hide": true,
+    "points_hide": false,
+    "standings_hide": false,
+    "rating_open": true
+   },
+   "timers": {
+    "pairings_reveal_at": null,
+    "hard_dicedown": false,
+    "tour_deadline_at": null
+   },
+   "game_rules": {
+    "win_starts_on_dif": null,
+    "player_delta_points_view": false,
+    "tables_topcat": true
+   },
+   "group_stage": {
+    "group_stage": false,
+    "group_places": null,
+    "group_rounds": null,
+    "group_top_places": null,
+    "after_group_stage": null
+   },
+   "team_rules": {
+    "team_win_min_threshold": null,
+    "team_win_delta": null,
+    "team_minimal_win": false,
+    "team_win_points": false,
+    "team_game_points_view": false,
+    "team_sort_by_game_points": false,
+    "team_players_limit": null,
+    "team_players_hide": false
+   }
+  },
+  "event_file_links": []
+ },
+ {
+  "event_name": "7+ФНП СПБ community season 6",
+  "system_id": 1,
+  "type": 1,
+  "format": 2000,
+  "rounds": 4,
+  "location": 21,
+  "placing_rule": 22,
+  "pairing_rule": 22,
+  "amount": "0.00",
+  "start_date": "2026-12-26T05:00:00Z",
+  "end_date": "2027-02-11T20:59:00Z",
+  "participant_slots": 30,
+  "lines": 1,
+  "tables_in_line": 20,
+  "elo_rating_enabled": true,
+  "description": "Очередной сезон 7+фнп комьюнити. По вопросам вступления тг @Rubilaksik",
+  "event_id": 550,
+  "event_created_date": "2026-12-21T22:20:54.790387Z",
+  "event_status": 4,
+  "free_slots": 23,
+  "event_type_code": "solo",
+  "special_settings": {
+   "id": 272,
+   "event_id": 550,
+   "created_at": "2026-12-21T22:23:21.080046Z",
+   "updated_at": "2026-12-21T22:23:21.080046Z",
+   "registration": {
+    "registration_pin": null,
+    "elo_limit": null,
+    "registration_opens_at": null
+   },
+   "visibility": {
+    "roster_edit_locked": false,
+    "roster_hide": true,
+    "points_hide": false,
+    "standings_hide": false,
+    "rating_open": false
+   },
+   "timers": {
+    "pairings_reveal_at": null,
+    "hard_dicedown": false,
+    "tour_deadline_at": null
+   },
+   "game_rules": {
+    "win_starts_on_dif": null,
+    "player_delta_points_view": false,
+    "tables_topcat": false
+   },
+   "group_stage": {
+    "group_stage": false,
+    "group_places": null,
+    "group_rounds": null,
+    "group_top_places": null,
+    "after_group_stage": null
+   },
+   "team_rules": {
+    "team_win_min_threshold": null,
+    "team_win_delta": null,
+    "team_minimal_win": false,
+    "team_win_points": false,
+    "team_game_points_view": false,
+    "team_sort_by_game_points": false,
+    "team_players_limit": null,
+    "team_players_hide": false
+   }
+  },
+  "event_file_links": []
+ },
+ {
+  "event_name": "The Continental 26.12.2026 LOW",
+  "system_id": 1,
+  "type": 1,
+  "format": 2000,
+  "rounds": 3,
+  "location": 35,
+  "placing_rule": 22,
+  "pairing_rule": 22,
+  "amount": "1800.00",
+  "start_date": "2026-12-26T08:15:00Z",
+  "end_date": "2026-12-26T18:45:00Z",
+  "participant_slots": 18,
+  "lines": 1,
+  "tables_in_line": 9,
+  "elo_rating_enabled": true,
+  "description": "Дорогие друзья, приглашаем вас на наши турниры по 11ой редакции на обновленных лэйаутах. \n\nНаграды: Уникальные коллекционные призы, которые не повторяются. Раз в месяц на одном из турниров награда за лучший покрас.\n\nРекомендуем приезжать заранее за 15-20 минут.\n\nРостера сдавать до 22:00 в пятницу до турнира.\n\nТурнир для игроков с эло ниже 1725.\n\nАвтоматически выдается батлреди.\n\nРегламент в группе в ВК https://vk.com/continental40k",
+  "event_id": 487,
+  "event_created_date": "2026-11-25T19:40:11.617752Z",
+  "event_status": 4,
+  "free_slots": -1,
+  "event_type_code": "solo",
+  "special_settings": {
+   "id": 225,
+   "event_id": 487,
+   "created_at": "2026-11-25T19:40:25.405389Z",
+   "updated_at": "2026-11-25T19:40:25.405389Z",
+   "registration": {
+    "registration_pin": null,
+    "elo_limit": 1725,
+    "registration_opens_at": null
+   },
+   "visibility": {
+    "roster_edit_locked": false,
+    "roster_hide": true,
+    "points_hide": false,
+    "standings_hide": true,
+    "rating_open": false
+   },
+   "timers": {
+    "pairings_reveal_at": null,
+    "hard_dicedown": false,
+    "tour_deadline_at": null
+   },
+   "game_rules": {
+    "win_starts_on_dif": 6,
+    "player_delta_points_view": false,
+    "tables_topcat": false
+   },
+   "group_stage": {
+    "group_stage": false,
+    "group_places": null,
+    "group_rounds": null,
+    "group_top_places": null,
+    "after_group_stage": null
+   },
+   "team_rules": {
+    "team_win_min_threshold": null,
+    "team_win_delta": null,
+    "team_minimal_win": false,
+    "team_win_points": false,
+    "team_game_points_view": false,
+    "team_sort_by_game_points": false,
+    "team_players_limit": null,
+    "team_players_hide": false
+   }
+  },
+  "event_file_links": []
+ },
+ {
+  "event_name": "WWT ONLINE - AoS 1",
+  "system_id": 2,
+  "type": 1,
+  "format": 2000,
+  "rounds": 3,
+  "location": 1,
+  "placing_rule": 5,
+  "pairing_rule": 5,
+  "amount": "0.00",
+  "start_date": "2026-11-30T09:00:00Z",
+  "end_date": "2026-12-27T20:59:00Z",
+  "participant_slots": 400,
+  "lines": 1,
+  "tables_in_line": 200,
+  "elo_rating_enabled": true,
+  "description": "WWT ONLINE - AoS 1\nСольный онлайн-турнир по Age of Sigmar в программе Tabletop Simulator\nТурнир состоится в группе ВК - https://vk.ru/webwayturnament\n\n\nФормат турнира: 2000 очков, Battlepack из General Handbook 2026-2027: \nТурнир проходит в три  раунда по швейцарской системе. \n\n\nСроки. Для участия в турнире, необходимо зарегистрироваться на страничке Heat и загрузить свой ростер (дедлайн подачи 11:59 29 ноября). Пожалуйста удостоверьтесь, что ваш лист валидный и правильно оформлен, вы ничего не забыли(артефакты, лоры, трейты, другие виды энчансов и тп). Для оформления рекомендуем использовать Бота или Sigdex. \nЗаморозка правил состоится в 23:59 27 ноября. Все боевые тома, вышедшие к этому моменту, будут допущены к турниру и все опубликованные к этому моменту FAQ должны приниматься во внимание. На турнире действует Arrow City FAQ.\nСмена ростеров будет доступна в конце каждого тура.\n\n\nРостера.\nЕсли у оппонента невалидный лист, то вы можете написать судье в сообщения группы ВК и каждый случай будет решаться индивидуально. Также вы можете договорится с ним и сыграть как хотите, но при возникновении спорной ситуации штраф(в зависимости от ситуации) будет применен к обоим.\nНа смену листов выделяется время с 10:00 до 24:00 каждого воскресенья (последний день тура). Смена листов не обязательна(исключение - новые правила\\цены в балансе), но позволит потестить больше нового\\не доигрывать чем-то неудачным. Изменение листов будет открыто на сайте на это время.\nЕсли вы по какой-то причине не сможете сделать это сами в этот день, сообщите организатору. Рекомендую завести будильники,  обвести красным в календаре этот день,  после публикации паррингов тура изменения ВНОСИТЬСЯ НЕ БУДУТ. \n\nПример листа:\nGrand Alliance: Chaos\nFaction: Disciples of Tzeentch\nBattle Formation: Malevolent Schemers\nBattle Tactics Cards: Burning for Vengeance and Flanking Firestorm\nDrops: 5\n\n\nSpell Lore: Lore of Fate\nManifestation Lore: Manifestations of Tzeentch\nFaction Terrain: Argent Shard\n-----\nRegiment 1\nGeneral's regiment\n1 x Fatemaster (150 points)\n[Heroic Trait]: Silver Summoner\n10 x Kairic Acolytes (90 points)\n1 x Chaos Spawn of Tzeentch (60 points)\n----\nRegiment 2\n1 x Curseling, Eye of Tzeentch (190 points)\n[Artefact]: Tome of Scorched Insight\n9 x Jade Obelisk (100 points)\n[Visions of Fate]: Vision of Arcane Sacrifice\n• Antithete Bow\n----\nRegiment 3\n1 x Magister on Disc of Tzeentch (150 points)\n6 x Tzaangor Enlightened (400 points)\n20 x Tzaangors (340 points)\n----\nRegiment 4\n1 x The Changeling (140 points)\n3 x Scourge of Aqshy: Screamers of Tzeentch (110 points)\n3 x Scourge of Aqshy: Screamers of Tzeentch (110 points)\n----\nRegiment 5\n1 x Tzaangor Shaman (130 points)\n----\nWounds: 137\n1970/2000 Pts\n\n\nВремя каждого тура\n\nПарринги публикуются ориентировочно до 12:00 по московскому времени в понедельник.\nДоговориться о времени игры необходимо не позже среды.*\nРезультаты игры должны быть внесены не позднее 24:00 воскресенья.\n\n*Если вы написали оппоненту в день публикации парингов, а оппонент не ответил вам до указанного в этом столбике срока, то вам будет присуждена техническая победа 60-0. Свяжитесь с судьей и предоставьте ему подтверждение ваших попыток связаться с оппонентом. \nЕсли ни один из игроков в паре до указанного срока не предпринял попытку договориться об игре, и потом у них возникла неразрешимая ситуация, то судья засчитает обоим техническое поражение 0-0. Поэтому, обращаясь к судье за помощью, будьте готовы предоставить ему переписку, из которой видно, что вы попытались договориться с оппонентом вовремя.\n\n\n**Если до указанного срока результат игры не внесен в Heat, то обоим игрокам засчитывается техническое поражение и начисляется ноль турнирных очков.\n\n\nМиссии турнира \nРаунд 1. Seize the Embers\nРаунд 2. What's Yours is Ours\nРаунд 3. Into the Fire \n\nСтол для игры - https://steamcommunity.com/sharedfiles/filedetails/?id=3292806554\n\nНачисление очков. На турнире подсчет идет по ВП в игре. Это означает, что в результат матча записываются победные очки каждого игрока. Победителем матча считается игрок, набравший больше победных очков. В личный зачет каждому игроку идут его набранные победные очки.\n\nПобедителем турнира станет игрок с наибольшим количеством побед. Не важно, мажорная это победа или минорная. Количество ничьих не имеет значения (это особенность сольных онлайн-турниров, направленная против договорных ничьих). При одинаковом количестве побед более высокое место займет игрок с большим количеством победных очков. Если и этот показатель будет равным, то победитель будет определен по силе оппонентов (то есть по сумме очков, набранных всеми оппонентами данного игрока).\n\nВы можете сыграть свою партию в любое удобное вам с соперником время в течение отведенного срока. В день объявления парингов свяжитесь с оппонентом и договоритесь о времени партии и о том, будете ли вы использовать шахматные часы во время игры (см. раздел «Контроль времени»). Предложите ему несколько вариантов, когда вы можете сыграть в течение предстоящей недели. Помните, что у всех у нас могут быть разные ограничения по времени, поэтому назначать один единственный день и час, когда вы доступны, у нас не принято. Будьте готовы к компромиссам.\nСыграв партию, запишите её результаты в вашу игру на странице турнира в Heat.\n\nЕсли в ходе партии у вас возникла спорная ситуация, постарайтесь, напишите судье, чтобы он принял решение.\n\nКонтроль времени.\n\nЧасы для ТТС - https://steamcommunity.com/sharedfiles/filedetails/?id=1541793481\n\nНа тур с часами дается 2 часа на игрока (4 часа на игру). Если хотя бы один из игроков хочет играть с контролем времени, то игра проходит с шахматными часами. Согласие второго игрока при этом не требуется.\nОтветственность за правильное использование часов лежит на обоих игроках.\nЕсли у одного из игроков кончилось время, то он не может делать ничего кроме спас-бросков, бросков варды, удаления потерь и других обязательных действий, без которых игра не может продолжиться. Если время игрока закончилось в процессе выполнения атаки, то он может довести до конца это действие.\nИгрок, у которого закончилось время все еще может получать очки за контроль точек и выполненные тактики.\nШахматные часы активируются сразу после первого роллофа: активным игроком становится тот, кто выиграл роллоф. \n\nЗамены и выбытия из турнира\nЕсли вы заявились на турнир, но в силу форс-мажорных обстоятельств не можете сыграть один из раундов, найдите себе игрока на замену. Игрок на замену должен играть вашим ростером.\nЗамена на сольном турнире — это не идеальная ситуация, но это лучше, чем дроп, при котором ваш оппонент вовсе останется без игры.\nВ случае использования замены, предупредите об этом судью.\nИгроки, использующие замену, не могут претендовать на призовые места.\nЕсли вы вынуждены вовсе прекратить участие в турнире, то предупредите об этом судью до публикации парингов на очередной раунд, чтобы мы смогли составить их с учетом вашего выбытия.\nИгрок, пропустивший раунд без согласования с судьями и без уважительной причины, снимается с турнира. Мы оставляем за собой право не допускать его на будущие турниры.\nВ некоторых случаях ваш оппонент не сможет сыграть против вас, и вы встретитесь с судьей-проксиботом. \n\nГлавное правило: будьте дружелюбны. Постарайтесь разрешать все споры ко взаимному удовольствию.\n\nДля зрителей: мы рады зрителям на наших партиях, но мы просим вас \nне делать подсказки игрокам. Единственный повод вмешаться — это ситуация, когда вы видите нарушение правил. Например, если кто-то делает больше атак, чем должен, если кто-то вмешивается, обратитесь к судье.",
+  "event_id": 473,
+  "event_created_date": "2026-11-21T10:50:11.916396Z",
+  "event_status": 9,
+  "free_slots": 375,
+  "event_type_code": "solo",
+  "special_settings": {
+   "id": 214,
+   "event_id": 473,
+   "created_at": "2026-11-21T10:52:58.798273Z",
+   "updated_at": "2026-12-14T00:08:25.009317Z",
+   "registration": {
+    "registration_pin": null,
+    "elo_limit": null,
+    "registration_opens_at": null
+   },
+   "visibility": {
+    "roster_edit_locked": true,
+    "roster_hide": false,
+    "points_hide": false,
+    "standings_hide": false,
+    "rating_open": true
+   },
+   "timers": {
+    "pairings_reveal_at": null,
+    "hard_dicedown": false,
+    "tour_deadline_at": null
+   },
+   "game_rules": {
+    "win_starts_on_dif": 1,
+    "player_delta_points_view": false,
+    "tables_topcat": true
+   },
+   "group_stage": {
+    "group_stage": false,
+    "group_places": null,
+    "group_rounds": null,
+    "group_top_places": null,
+    "after_group_stage": null
+   },
+   "team_rules": {
+    "team_win_min_threshold": null,
+    "team_win_delta": null,
+    "team_minimal_win": false,
+    "team_win_points": false,
+    "team_game_points_view": false,
+    "team_sort_by_game_points": false,
+    "team_players_limit": null,
+    "team_players_hide": false
+   }
+  },
+  "event_file_links": [
+   {
+    "file_id": 29,
+    "category": "logo",
+    "url": "https://heat-online.ru/uploads/event_logo/1e3cf365773b4fa29dc56a1de6453c47_ВВТ.svg"
+   },
+   {
+    "file_id": 101,
+    "category": "rulebook",
+    "url": "https://a6aa9a16-9c10-4432-a189-680d94a33d0c.s3.twcstorage.ru/event_logo/da23135c27da4bf0ba58e551048e80a8_WWT%20ONLINE%20-%20AoS%201%20%281%29.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=L743F2HXMDZV1CKQ1MAS%2F20261223%2Fru-1%2Fs3%2Faws4_request&X-Amz-Date=20261223T191720Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=1b4b6ff40cce5c7b88d2ab674483246ef0b7b55b186f82f0a38677f8744430c5"
+   }
+  ]
+ },
+ {
+  "event_name": "Neofit - 19/12/26 (Новичковый)",
+  "system_id": 1,
+  "type": 1,
+  "format": 2000,
+  "rounds": 2,
+  "location": 71,
+  "placing_rule": 5,
+  "pairing_rule": 5,
+  "amount": "1500.00",
+  "start_date": "2026-12-19T09:00:00Z",
+  "end_date": "2026-12-19T18:00:00Z",
+  "participant_slots": 14,
+  "lines": 1,
+  "tables_in_line": 7,
+  "elo_rating_enabled": true,
+  "description": "Новичковый турнир по Warhammer 40k.\nМаксимальный рейтинг 1650\nУменьшенное количество туров.\nУвеличенное время тура.\nАвтоматическое получение battle ready\nОтзывчивые судьи \n\nСбор участников в 11:00\nНачало первого тура в 12:00",
+  "event_id": 511,
+  "event_created_date": "2026-12-02T06:59:26.124262Z",
+  "event_status": 9,
+  "free_slots": -3,
+  "event_type_code": "solo",
+  "special_settings": {
+   "id": 241,
+   "event_id": 511,
+   "created_at": "2026-12-02T07:01:28.483541Z",
+   "updated_at": "2026-12-18T19:07:57.778014Z",
+   "registration": {
+    "registration_pin": null,
+    "elo_limit": 1650,
+    "registration_opens_at": null
+   },
+   "visibility": {
+    "roster_edit_locked": true,
+    "roster_hide": false,
+    "points_hide": false,
+    "standings_hide": false,
+    "rating_open": false
+   },
+   "timers": {
+    "pairings_reveal_at": "2026-12-18T20:00:00Z",
+    "hard_dicedown": false,
+    "tour_deadline_at": null
+   },
+   "game_rules": {
+    "win_starts_on_dif": 6,
+    "player_delta_points_view": false,
+    "tables_topcat": false
+   },
+   "group_stage": {
+    "group_stage": false,
+    "group_places": null,
+    "group_rounds": null,
+    "group_top_places": null,
+    "after_group_stage": null
+   },
+   "team_rules": {
+    "team_win_min_threshold": null,
+    "team_win_delta": null,
+    "team_minimal_win": false,
+    "team_win_points": false,
+    "team_game_points_view": false,
+    "team_sort_by_game_points": false,
+    "team_players_limit": null,
+    "team_players_hide": false
+   }
+  },
+  "event_file_links": []
+ }
+]

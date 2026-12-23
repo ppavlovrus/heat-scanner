@@ -1,0 +1,92 @@
+[
+ {
+  "location_id": 77,
+  "location_name": "IceHammer",
+  "city_id": 16,
+  "city": {
+   "city_id": 16,
+   "city_name": "Новосибирск",
+   "region_id": 14,
+   "region": {
+    "region_id": 14,
+    "region_code": 54,
+    "region_name": "Новосибирская область"
+   }
+  }
+ },
+ {
+  "location_id": 1,
+  "location_name": "TTS",
+  "city_id": 17,
+  "city": {
+   "city_id": 17,
+   "city_name": "Онлайн",
+   "region_id": 1,
+   "region": {
+    "region_id": 1,
+    "region_code": 0,
+    "region_name": "Экстерриториально"
+   }
+  }
+ },
+ {
+  "location_id": 31,
+  "location_name": "Единорог",
+  "city_id": 13,
+  "city": {
+   "city_id": 13,
+   "city_name": "Москва",
+   "region_id": 23,
+   "region": {
+    "region_id": 23,
+    "region_code": 77,
+    "region_name": "Москва"
+   }
+  }
+ },
+ {
+  "location_id": 35,
+  "location_name": "Клуб Крит",
+  "city_id": 13,
+  "city": {
+   "city_id": 13,
+   "city_name": "Москва",
+   "region_id": 23,
+   "region": {
+    "region_id": 23,
+    "region_code": 77,
+    "region_name": "Москва"
+   }
+  }
+ },
+ {
+  "location_id": 21,
+  "location_name": "Клуб Санкт-Петербург",
+  "city_id": 21,
+  "city": {
+   "city_id": 21,
+   "city_name": "Санкт-Петербург",
+   "region_id": 24,
+   "region": {
+    "region_id": 24,
+    "region_code": 78,
+    "region_name": "Санкт-Петербург"
+   }
+  }
+ },
+ {
+  "location_id": 71,
+  "location_name": "Неофит",
+  "city_id": 13,
+  "city": {
+   "city_id": 13,
+   "city_name": "Москва",
+   "region_id": 23,
+   "region": {
+    "region_id": 23,
+    "region_code": 77,
+    "region_name": "Москва"
+   }
+  }
+ }
+]
