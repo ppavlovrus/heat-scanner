@@ -11,8 +11,9 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result};
 
-/// Keys the scanner understands; `RUST_LOG` is read separately by
-/// tracing-subscriber.
+/// Keys the scanner understands. Deliberately no `RUST_LOG` here: this
+/// parser feeds only these keys, so a `RUST_LOG` line in `.env` is
+/// ignored — tracing-subscriber reads it from the process environment.
 const KEYS: &[&str] = &[
     "HEAT_BASE_URL",
     "HEAT_DATA_DIR",
