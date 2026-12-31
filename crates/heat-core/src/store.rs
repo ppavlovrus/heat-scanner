@@ -2,11 +2,14 @@
 //!
 //! Writes are atomic (tmp file + rename) so an interrupted run never
 //! leaves a truncated file that a later incremental run would treat as
-//! valid and skip.
+//! valid and skip. Every write has a tmp file of its own, so two writers
+//! of one target — the CLI next to the MCP server, sharing a data
+//! directory — never publish each other's half-written bytes.
 
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{Context, Result};
 use serde_json::Value;
@@ -111,8 +114,22 @@ impl Store {
 /// Write via a tmp file in the same directory + rename, so readers see
 /// either the old or the new complete file.
 fn write_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
-    let tmp = path.with_extension("tmp");
+    let tmp = tmp_path(path);
     fs::write(&tmp, bytes).with_context(|| format!("write {}", tmp.display()))?;
     fs::rename(&tmp, path)
         .with_context(|| format!("rename {} -> {}", tmp.display(), path.display()))
+}
+
+/// A tmp file next to `path` that no other write uses:
+/// `<stem>.tmp.<pid>-<sequence>`. The pid keeps processes apart (the CLI
+/// next to the MCP server), the sequence keeps concurrent writes inside
+/// one process apart.
+///
+/// shortcut: a write interrupted by a crash leaves its tmp file behind;
+/// harmless next to the complete target — sweep such files only if they
+/// ever show up in practice.
+fn tmp_path(path: &Path) -> PathBuf {
+    static SEQUENCE: AtomicU64 = AtomicU64::new(0);
+    let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
+    path.with_extension(format!("tmp.{}-{sequence}", std::process::id()))
 }
