@@ -183,6 +183,15 @@ pub struct Location {
     pub extra: BTreeMap<String, Value>,
 }
 
+/// Dictionary display names by status id; ids without a dictionary row
+/// are simply absent.
+pub fn status_names(statuses: &[EventStatus]) -> BTreeMap<u64, String> {
+    statuses
+        .iter()
+        .map(|status| (status.event_status_id, status.event_status_value.clone()))
+        .collect()
+}
+
 /// `POST /api/v1/auth/token` body (JSON, not the `OAuth2` form encoding).
 #[derive(Serialize)]
 pub struct LoginRequest<'a> {

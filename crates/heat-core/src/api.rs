@@ -3,8 +3,9 @@
 //! Politeness invariants (see AGENTS.md — HEAT is a small community
 //! service): fully sequential requests, a global >=400 ms pause between
 //! any two requests, a 30 s timeout, at most three attempts on
-//! 5xx/429/network errors with a 1 s / 2 s backoff, exactly one token
-//! refresh per failing request on 401. 4xx is never retried.
+//! 5xx/429/network errors with a 1 s / 2 s backoff, one session
+//! recovery per failing request on 401 (a refresh; with stored
+//! credentials one fresh login). 4xx is never retried.
 
 use std::thread;
 use std::time::{Duration, Instant};
@@ -49,10 +50,14 @@ pub enum ApiError {
         /// The step that failed: "logging in" or "refreshing the token".
         what: &'static str,
     },
-    /// A request needed a token but no login happened first, or the
-    /// single allowed refresh did not restore access.
-    #[error("token rejected: a refresh did not restore access")]
+    /// The single allowed session recovery did not restore access: the
+    /// request was rejected with 401 again after it.
+    #[error("token rejected again after the single session recovery")]
     Unauthorized,
+    /// An authenticated call found neither a session nor stored
+    /// credentials: nothing was sent to HEAT.
+    #[error("no HEAT credentials for an authenticated request")]
+    NoCredentials,
     /// A non-success status the policy does not retry (4xx other than
     /// 401, or 5xx/429 after the last attempt).
     #[error("HTTP {status} from {path}: {body}")]
@@ -114,24 +119,65 @@ fn skip_limit(skip: u32, limit: u32) -> Vec<(&'static str, String)> {
     vec![("skip", skip.to_string()), ("limit", limit.to_string())]
 }
 
+/// Aliases so `wh40k` works; dictionary names always work too.
+const SYSTEM_ALIASES: &[(&str, &str)] = &[
+    ("wh40k", "Warhammer 40000"),
+    ("40k", "Warhammer 40000"),
+    ("aos", "Age of Sigmar"),
+];
+
+/// Case-insensitive dictionary lookup by name (Unicode-aware: names are
+/// Russian).
+fn find_by_name<T: Clone>(query: &str, items: &[T], name: fn(&T) -> &str) -> Option<T> {
+    let want = query.trim().to_lowercase();
+    items
+        .iter()
+        .find(|item| name(item).to_lowercase() == want)
+        .cloned()
+}
+
 /// The HEAT API client: sequential, throttled and retrying (see the
-/// module docs). Tokens live in memory only; `Debug` is written by hand
-/// so they never reach logs.
+/// module docs). Tokens and stored credentials live in memory only;
+/// `Debug` is written by hand so none of them ever reach logs.
 pub struct HeatClient {
     http: reqwest::blocking::Client,
     base: String,
+    credentials: Option<Credentials>,
     access_token: Option<String>,
     refresh_token: Option<String>,
     last_request_at: Option<Instant>,
 }
 
+/// Account credentials a long-lived client keeps for its lazy login and
+/// re-login. `Debug` is written by hand: the password is redacted.
+#[derive(Clone)]
+pub struct Credentials {
+    /// Login email.
+    pub email: String,
+    /// Password; redacted in `Debug` output.
+    pub password: String,
+}
+
+impl std::fmt::Debug for Credentials {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // The password must never be printable via `{:?}` (and thus via
+        // logs); the email is an identifier, not a secret.
+        f.debug_struct("Credentials")
+            .field("email", &self.email)
+            .field("password", &"[redacted]")
+            .finish()
+    }
+}
+
 impl std::fmt::Debug for HeatClient {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         // Tokens appear as present-or-not only: they must never be
-        // printable via `{:?}` (and thus via logs).
+        // printable via `{:?}` (and thus via logs). Credentials print
+        // through their own redacting implementation.
         f.debug_struct("HeatClient")
             .field("http", &self.http)
             .field("base", &self.base)
+            .field("credentials", &self.credentials)
             .field(
                 "access_token",
                 &self.access_token.as_ref().map(|_| "[redacted]"),
@@ -146,41 +192,52 @@ impl std::fmt::Debug for HeatClient {
 }
 
 /// Whether a request carries the bearer token. Required requests attach
-/// it and get the single 401-driven refresh; public requests go out
-/// bare and never refresh.
+/// it and get the single 401-driven session recovery; public requests go
+/// out bare and never recover.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Auth {
     /// Public endpoint: no token attached, a 401 is a plain error.
     Public,
-    /// Authenticated endpoint: attach the token, refresh once on 401.
+    /// Authenticated endpoint: attach the token, recover the session
+    /// once on 401.
     Required,
 }
 
 impl HeatClient {
-    /// Build a client for `base_url`; a trailing slash is trimmed so
-    /// path concatenation stays predictable. No request is made here.
+    /// Build a client for `base_url` (a trailing slash is trimmed so path
+    /// concatenation stays predictable) that announces itself as
+    /// `user_agent`: each front-end passes its own product name and
+    /// version. With `credentials` stored, authenticated calls log in
+    /// lazily and recover a lost session with one fresh login (a
+    /// long-lived server); without them only an explicit [`login`]
+    /// authenticates (a CLI: one login per run). No request is made here.
     ///
     /// # Errors
     ///
     /// Fails only when the HTTP client (TLS backend included) cannot be
     /// built.
-    pub fn new(base_url: &str) -> ApiResult<Self> {
+    pub fn new(
+        base_url: &str,
+        user_agent: &str,
+        credentials: Option<Credentials>,
+    ) -> ApiResult<Self> {
         let http = reqwest::blocking::Client::builder()
             .timeout(TIMEOUT)
-            .user_agent(concat!("heat-scanner/", env!("CARGO_PKG_VERSION")))
+            .user_agent(user_agent)
             .build()?;
         Ok(Self {
             http,
             base: base_url.trim_end_matches('/').to_owned(),
+            credentials,
             access_token: None,
             refresh_token: None,
             last_request_at: None,
         })
     }
 
-    /// One login per run: fetch and keep both tokens in memory only.
-    /// Login and refresh are single-shot on purpose: failing auth is
-    /// loud, not retried (a transient 5xx here ends the run).
+    /// One login: fetch and keep both tokens in memory only. Login and
+    /// refresh themselves are single-shot on purpose: failing auth is
+    /// loud, not retried.
     ///
     /// # Errors
     ///
@@ -235,6 +292,30 @@ impl HeatClient {
         Ok(())
     }
 
+    /// Log in with the stored credentials; [`ApiError::NoCredentials`] when
+    /// none are stored. No request is made in that case.
+    fn login_stored(&mut self) -> ApiResult<()> {
+        let Some(credentials) = self.credentials.clone() else {
+            return Err(ApiError::NoCredentials);
+        };
+        self.login(&credentials.email, &credentials.password)
+    }
+
+    /// Restore access after a 401, at most once per request: refresh the
+    /// token; when the refresh is rejected and credentials are stored,
+    /// one fresh login. Without stored credentials (a CLI: one login per
+    /// run) a rejected refresh is final.
+    fn recover_session(&mut self) -> ApiResult<()> {
+        match self.refresh_access() {
+            Ok(()) => Ok(()),
+            Err(error) if self.credentials.is_some() => {
+                tracing::debug!(error = %error, "refresh rejected, logging in again");
+                self.login_stored()
+            }
+            Err(error) => Err(error),
+        }
+    }
+
     /// Pause until THROTTLE has passed since the previous request.
     fn throttle(&mut self) {
         if let Some(last) = self.last_request_at {
@@ -248,8 +329,9 @@ impl HeatClient {
     }
 
     /// GET with the politeness policy: `auth` decides whether the bearer
-    /// token is attached (a login must then exist) and whether a 401
-    /// triggers the single refresh.
+    /// token is attached (a session must then exist — stored credentials
+    /// create one lazily) and whether a 401 triggers the single session
+    /// recovery (a refresh, then one re-login when credentials are stored).
     fn get(
         &mut self,
         path: &str,
@@ -257,11 +339,18 @@ impl HeatClient {
         auth: Auth,
     ) -> ApiResult<reqwest::blocking::Response> {
         let url = format!("{}{path}", self.base);
-        let mut refreshed = false;
+        let mut recovered = false;
         let mut attempt: u32 = 1;
         loop {
             let token = match auth {
-                Auth::Required => Some(self.access_token.clone().ok_or(ApiError::Unauthorized)?),
+                Auth::Required => {
+                    // Lazy login: a long-lived front-end authenticates on
+                    // its first authenticated call, not at start-up.
+                    if self.access_token.is_none() {
+                        self.login_stored()?;
+                    }
+                    Some(self.access_token.clone().ok_or(ApiError::Unauthorized)?)
+                }
                 Auth::Public => None,
             };
             self.throttle();
@@ -283,11 +372,11 @@ impl HeatClient {
             };
             let status = response.status();
             if status.as_u16() == 401 && auth == Auth::Required {
-                if refreshed {
+                if recovered {
                     return Err(ApiError::Unauthorized);
                 }
-                refreshed = true;
-                self.refresh_access()?;
+                recovered = true;
+                self.recover_session()?;
                 continue;
             }
             if status.is_server_error() || status.as_u16() == 429 {
@@ -379,8 +468,11 @@ impl HeatClient {
     ///
     /// # Errors
     ///
-    /// [`ApiError::Unauthorized`] without a login; otherwise transport
-    /// and HTTP failures.
+    /// [`ApiError::NoCredentials`] without a login and without stored
+    /// credentials; [`ApiError::Auth`] when HEAT rejects a login or a
+    /// refresh; [`ApiError::Unauthorized`] when the single session
+    /// recovery did not restore access; otherwise transport and HTTP
+    /// failures.
     pub fn event(&mut self, event_id: u64) -> ApiResult<Event> {
         self.get_json(&format!("/api/v1/events/{event_id}"), &[], Auth::Required)
     }
@@ -389,8 +481,11 @@ impl HeatClient {
     ///
     /// # Errors
     ///
-    /// [`ApiError::Unauthorized`] without a login; otherwise transport
-    /// and HTTP failures, [`ApiError::TooManyPages`] at the safety cap.
+    /// [`ApiError::NoCredentials`] without a login and without stored
+    /// credentials; [`ApiError::Auth`] when HEAT rejects a login or a
+    /// refresh; [`ApiError::Unauthorized`] when the single session
+    /// recovery did not restore access; otherwise transport and HTTP
+    /// failures, [`ApiError::TooManyPages`] at the safety cap.
     pub fn registrations(&mut self, event_id: u64) -> ApiResult<Vec<Registration>> {
         let path = format!("/api/v1/events/{event_id}/registrations");
         self.get_all_pages(&path, PAGE_REGISTRATIONS, skip_limit, Auth::Required)
@@ -401,8 +496,11 @@ impl HeatClient {
     ///
     /// # Errors
     ///
-    /// [`ApiError::Unauthorized`] without a login; [`ApiError::Http`]
-    /// for a 404 (no filled rosters yet) and other non-success statuses;
+    /// [`ApiError::NoCredentials`] without a login and without stored
+    /// credentials; [`ApiError::Auth`] when HEAT rejects a login or a
+    /// refresh; [`ApiError::Unauthorized`] when the single session
+    /// recovery did not restore access; [`ApiError::Http`] for a 404 (no
+    /// filled rosters yet) and other non-success statuses;
     /// [`ApiError::Request`] on transport failures.
     pub fn roster_xlsx(&mut self, tournament_id: u64, system_id: u64) -> ApiResult<Vec<u8>> {
         let path = format!("/api/v1/export/exporttournamentrosters/{tournament_id}");
@@ -457,6 +555,33 @@ impl HeatClient {
             skip_limit,
             Auth::Public,
         )
+    }
+
+    /// City by dictionary name, case-insensitively (names are Russian);
+    /// `None` when the dictionary has no such city.
+    ///
+    /// # Errors
+    ///
+    /// Transport and HTTP failures of the cities request;
+    /// [`ApiError::TooManyPages`] at the safety cap.
+    pub fn city_by_name(&mut self, name: &str) -> ApiResult<Option<City>> {
+        Ok(find_by_name(name, &self.cities()?, |city| &city.city_name))
+    }
+
+    /// Game system by dictionary name or a known alias (`wh40k`, `40k`,
+    /// `aos`), case-insensitively; `None` when nothing matches.
+    ///
+    /// # Errors
+    ///
+    /// Transport and HTTP failures of the systems request.
+    pub fn system_by_name(&mut self, name: &str) -> ApiResult<Option<GameSystem>> {
+        let canonical = SYSTEM_ALIASES
+            .iter()
+            .find_map(|(alias, full)| name.eq_ignore_ascii_case(alias).then_some(*full))
+            .unwrap_or(name);
+        Ok(find_by_name(canonical, &self.systems()?, |system| {
+            &system.system_name
+        }))
     }
 }
 

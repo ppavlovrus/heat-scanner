@@ -13,8 +13,10 @@ tournaments), `event <id>` (one tournament in depth).
 |---|---|
 | `crates/heat-core/src/config.rs` | env + optional `.env`; credentials come only from the environment |
 | `crates/heat-core/src/models.rs` | wire models; unknown fields survive in `extra` via `#[serde(flatten)]`, so stored JSON is lossless |
-| `crates/heat-core/src/api.rs` | the only HTTP module — sequential, throttled, retrying (see below) |
+| `crates/heat-core/src/api.rs` | the only HTTP module — sequential, throttled, retrying (see below); dictionary lookups by name |
+| `crates/heat-core/src/dates.rs` | RFC 3339 timestamps: MSK display format, wire filters |
 | `crates/heat-core/src/store.rs` | `data/` output: `events.json` merged by id, per-event files, atomic writes |
+| `crates/heat-core/src/testing.rs` | mock HEAT server + fixture loader, `test-support` feature only |
 | `crates/heat-cli/src/main.rs` | CLI surface (clap derive) and dispatch |
 | `crates/heat-cli/src/commands.rs` | subcommand implementations and printing |
 | `crates/heat-core/tests/fixtures/` | captured live API responses (no token material, no credentials) |
@@ -24,11 +26,15 @@ tournaments), `event <id>` (one tournament in depth).
 
 HEAT is a small community service, not a quota'd data source. The scanner
 is fully sequential by design: one request at a time, >=400 ms apart, a
-meaningful User-Agent, one login per run. Never add concurrency, batch
-endpoints or a smaller throttle without discussing it first. Retries only
-on 5xx/429/network errors with a 1 s / 2 s backoff; 4xx is never retried
-(except the single 401 refresh). Login and refresh themselves are
-single-shot: failing auth is loud, not retried.
+meaningful User-Agent. Never add concurrency, batch endpoints or a
+smaller throttle without discussing it first. Retries only on
+5xx/429/network errors with a 1 s / 2 s backoff; 4xx is never retried
+(except the single session recovery on 401: one refresh, and — only when
+the client keeps credentials — one fresh login). Login and refresh
+themselves are single-shot: failing auth is loud, not retried. The CLI
+stores no credentials in its client and logs in explicitly, exactly once
+per run; only a long-lived front-end (a server) passes credentials and
+gets the lazy login and the re-login.
 
 ## Cycle before "done"
 
@@ -56,6 +62,9 @@ self-tests it. Upstream harness updates are re-copied wholesale.
 - Workspace boundary: `heat-core` returns data and logs through `tracing`;
   printing lives in `heat-cli` only — it is the CLI edge.
 - Errors: typed `ApiError` (thiserror) in `api.rs`; `anyhow` above it.
+- Offline tests of anything HTTP go through `heat_core::testing` (mock
+  server, fixtures) — enabled by the `test-support` feature, never on in
+  a release build.
 - Wire time is RFC 3339 strings; parsed only for display (MSK, UTC+3).
 - `scan` is incremental (existing per-event files are skipped); `event`
   re-fetches its single event.

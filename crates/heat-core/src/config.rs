@@ -11,6 +11,8 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result};
 
+use crate::api::Credentials;
+
 /// Keys the scanner understands. Deliberately no `RUST_LOG` here: this
 /// parser feeds only these keys, so a `RUST_LOG` line in `.env` is
 /// ignored — tracing-subscriber reads it from the process environment.
@@ -67,6 +69,14 @@ impl Config {
             Err(e) => return Err(e).context("read .env"),
         };
         Ok(Self::from_sources(file_vars, |key| std::env::var(key).ok()))
+    }
+
+    /// Both credentials when configured; `None` when either is missing.
+    pub fn credentials(&self) -> Option<Credentials> {
+        Some(Credentials {
+            email: self.email.clone()?,
+            password: self.password.clone()?,
+        })
     }
 
     /// Compose config from a parsed `.env` and an environment lookup —
