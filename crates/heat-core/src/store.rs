@@ -37,7 +37,9 @@ impl Store {
             .join(format!("{event_id}.json"))
     }
 
-    fn roster_path(&self, event_id: u64) -> PathBuf {
+    /// Path of one roster export, whether or not it exists yet:
+    /// `<root>/rosters/<event_id>.xlsx`. For front-ends that report it.
+    pub fn roster_path(&self, event_id: u64) -> PathBuf {
         self.root.join("rosters").join(format!("{event_id}.xlsx"))
     }
 

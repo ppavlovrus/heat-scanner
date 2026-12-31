@@ -33,6 +33,10 @@ lint:
 fmt:
     cargo fmt --all
 
-# Run a command, e.g. `just run upcoming --city Москва`
+# Run a CLI command, e.g. `just run upcoming --city Москва`
 run *args:
-    cargo run -- {{args}}
+    cargo run -p heat-cli -- {{args}}
+
+# Run the MCP server over stdio (an MCP hub normally launches it)
+run-mcp *args:
+    cargo run -p heat-mcp -- {{args}}

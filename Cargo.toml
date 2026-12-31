@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/heat-core", "crates/heat-cli"]
+members = ["crates/heat-core", "crates/heat-cli", "crates/heat-mcp"]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,6 +13,11 @@ heat-core = { path = "crates/heat-core" }
 
 # CLI
 clap = { version = "4.6.10", features = ["derive"] }
+
+# MCP server
+rmcp = { version = "3.17.1", default-features = false }
+schemars = "1.2.3"
+tokio = { version = "1.55.1", features = ["rt-multi-thread"] }
 
 # HTTP
 reqwest = { version = "0.13.5", default-features = false, features = [
