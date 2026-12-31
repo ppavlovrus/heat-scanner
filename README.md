@@ -82,7 +82,8 @@ front-ends over the core.
 ## Politeness
 
 One request at a time, >=400 ms apart, 30 s timeout, up to 3 attempts on
-server/network errors, one token refresh per 401, honest User-Agent.
+server/network errors, and on a 401 one session recovery (a token refresh,
+then — only with stored credentials — one fresh login), honest User-Agent.
 Never parallel — by design. The MCP server shares the rule: every tool
 call goes through the one client, so parallel calls are serialized.
 
