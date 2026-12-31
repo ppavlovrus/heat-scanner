@@ -55,8 +55,7 @@ fn rfc3339(moment: OffsetDateTime) -> String {
 fn opt(value: Option<i64>) -> String {
     value
         .filter(|v| *v >= 0)
-        .map(|v| v.to_string())
-        .unwrap_or_else(|| "-".to_owned())
+        .map_or_else(|| "-".to_owned(), |v| v.to_string())
 }
 
 /// Case-insensitive dictionary lookup by name (Unicode-aware: names are
@@ -104,6 +103,11 @@ fn login(cfg: &Config, client: &mut HeatClient, for_what: &str) -> Result<()> {
 }
 
 /// `upcoming`: a public window query, printed as a table.
+///
+/// # Errors
+///
+/// When the city or system is not in the HEAT dictionaries or any HEAT
+/// request fails.
 pub fn upcoming(cfg: &Config, city: &str, days: u32, system: &str) -> Result<()> {
     let mut client = HeatClient::new(&cfg.base_url)?;
     let city = resolve_city(&mut client, city)?;
@@ -155,6 +159,11 @@ pub fn upcoming(cfg: &Config, city: &str, days: u32, system: &str) -> Result<()>
 /// `scan`: incremental harvest of finished tournaments in a lookback
 /// window. Per-event API failures warn and continue; storage failures
 /// abort the run.
+///
+/// # Errors
+///
+/// When credentials are missing, the login or a dictionary lookup
+/// fails, the window query fails, or a storage write fails.
 pub fn scan(cfg: &Config, city: Option<&str>, days: u32, system: Option<&str>) -> Result<()> {
     let mut client = HeatClient::new(&cfg.base_url)?;
     login(cfg, &mut client, "scan")?;
@@ -255,6 +264,12 @@ pub fn scan(cfg: &Config, city: Option<&str>, days: u32, system: Option<&str>) -
 }
 
 /// `event`: one tournament in depth — record, registrations, roster.
+///
+/// # Errors
+///
+/// When credentials are missing, the login, the event fetch or the
+/// registrations fetch fails, or a storage write fails. A missing roster
+/// export is only a warning.
 pub fn event(cfg: &Config, event_id: u64) -> Result<()> {
     let mut client = HeatClient::new(&cfg.base_url)?;
     login(cfg, &mut client, "the event command")?;
@@ -345,8 +360,7 @@ fn print_registration(registration: &Registration) {
         let faction = member.faction.clone().unwrap_or_else(|| "-".to_owned());
         let elo = member
             .current_elo
-            .map(|elo| elo.to_string())
-            .unwrap_or_else(|| "-".to_owned());
+            .map_or_else(|| "-".to_owned(), |elo| elo.to_string());
         println!("    {name}{place} — {faction}, elo {elo}");
     }
 }

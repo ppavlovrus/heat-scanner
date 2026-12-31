@@ -1,5 +1,5 @@
 //! Politeness invariants of the HTTP layer, verified offline against a
-//! hand-rolled local mock server (std::net only, no new dependencies).
+//! hand-rolled local mock server (`std::net` only, no new dependencies).
 //! The retry sleeps are real (1 s / 2 s), so this suite costs ~8 s.
 
 use std::io::{Read, Write};

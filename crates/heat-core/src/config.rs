@@ -24,17 +24,42 @@ const KEYS: &[&str] = &[
 const DEFAULT_BASE_URL: &str = "https://heat-online.ru";
 const DEFAULT_DATA_DIR: &str = "data";
 
-#[derive(Debug, Clone)]
+/// Settings the whole run agrees on, assembled once from `.env` and the
+/// process environment. `Debug` is written by hand: the password is
+/// redacted, never printable via `{:?}`.
+#[derive(Clone)]
 pub struct Config {
+    /// API root the client talks to (`HEAT_BASE_URL`).
     pub base_url: String,
+    /// Login email (`HEAT_EMAIL`), when credentials are configured.
     pub email: Option<String>,
+    /// Login password (`HEAT_PASSWORD`); redacted in `Debug` output.
     pub password: Option<String>,
+    /// Directory the store writes to (`HEAT_DATA_DIR`).
     pub data_dir: PathBuf,
+}
+
+impl std::fmt::Debug for Config {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // The password appears as present-or-not only: it must never be
+        // printable via `{:?}` (and thus via logs).
+        f.debug_struct("Config")
+            .field("base_url", &self.base_url)
+            .field("email", &self.email)
+            .field("password", &self.password.as_ref().map(|_| "[redacted]"))
+            .field("data_dir", &self.data_dir)
+            .finish()
+    }
 }
 
 impl Config {
     /// Load from the process environment plus `.env` in the current
     /// directory (a missing `.env` is normal).
+    ///
+    /// # Errors
+    ///
+    /// Only when `.env` exists but cannot be read (other than "not
+    /// found").
     pub fn load() -> Result<Self> {
         let file_vars = match std::fs::read_to_string(".env") {
             Ok(text) => parse_env_file(&text),
@@ -63,8 +88,8 @@ impl Config {
                 .unwrap_or_else(|| DEFAULT_BASE_URL.to_owned()),
             email: vars.get("HEAT_EMAIL").cloned(),
             // shortcut: plaintext Option<String>, not secrecy::SecretString —
-            // used once per run for a login POST and never logged; revisit if
-            // the binary ever keeps credentials alive longer.
+            // the value goes into one login POST and is never logged or
+            // serialized (Debug above redacts it); revisit if it ever is.
             password: vars.get("HEAT_PASSWORD").cloned(),
             data_dir: PathBuf::from(
                 vars.get("HEAT_DATA_DIR")
@@ -155,5 +180,23 @@ mod tests {
         assert_eq!(cfg.base_url, "https://file.example");
         assert_eq!(cfg.data_dir, PathBuf::from("data"));
         assert!(cfg.password.is_none());
+    }
+
+    #[test]
+    fn debug_output_redacts_the_password() {
+        let cfg = Config::from_sources(
+            vec![(
+                "HEAT_PASSWORD".to_owned(),
+                "leak-canary-password".to_owned(),
+            )],
+            |_| None,
+        );
+        let rendered = format!("{cfg:?}");
+        assert!(
+            !rendered.contains("leak-canary-password"),
+            "password leaked through Debug: {rendered}"
+        );
+        // A configured password shows as present, just not as its value.
+        assert!(rendered.contains("[redacted]"), "{rendered}");
     }
 }
