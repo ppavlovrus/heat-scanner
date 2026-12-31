@@ -14,6 +14,22 @@ fn temp_dir(tag: &str) -> PathBuf {
     dir
 }
 
+/// Names of the entries in `dir`, sorted: what a store left on disk.
+fn entries(dir: &std::path::Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .expect("list dir")
+        .map(|entry| {
+            entry
+                .expect("entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect();
+    names.sort();
+    names
+}
+
 fn event(id: u64, name: &str) -> Event {
     Event {
         event_id: id,
@@ -51,9 +67,10 @@ fn save_events_merges_by_id_across_runs_and_leaves_no_tmp() {
             .and_then(|value| value.as_str()),
         Some("v2")
     );
-    assert!(
-        !dir.join("events.tmp").exists(),
-        "atomic write cleans up its tmp file"
+    assert_eq!(
+        entries(&dir),
+        ["events.json"],
+        "atomic write leaves no tmp file behind"
     );
     std::fs::remove_dir_all(&dir).expect("cleanup");
 }
@@ -92,7 +109,73 @@ fn registrations_and_rosters_roundtrip_with_skip_semantics() {
 
     let stored = std::fs::read(dir.join("rosters").join("518.xlsx")).expect("read roster");
     assert_eq!(stored, roster);
-    assert!(!dir.join("rosters").join("518.tmp").exists());
+    assert_eq!(
+        entries(&dir.join("rosters")),
+        ["518.xlsx"],
+        "atomic write leaves no tmp file behind"
+    );
+    std::fs::remove_dir_all(&dir).expect("cleanup");
+}
+
+#[test]
+fn concurrent_writers_of_one_target_never_fail_or_publish_a_partial_file() {
+    // The CLI and the MCP server may share one data directory, so two
+    // writes of one target at once must each go through a tmp file of
+    // their own: with a shared name one writer's rename publishes the
+    // other's half-written bytes, and the other's rename finds nothing
+    // to move. Every payload is a distinct length, so a mix of two
+    // writers' bytes is never a complete payload of either.
+    fn is_a_complete_payload(bytes: &[u8]) -> bool {
+        match bytes.split_first() {
+            Some((&writer, rest)) => {
+                rest.iter().all(|&byte| byte == writer)
+                    && bytes.len() == 4_096 + usize::from(writer) * 512
+            }
+            None => false,
+        }
+    }
+
+    let dir = temp_dir("concurrent");
+    std::fs::create_dir_all(&dir).expect("create dir");
+    let store = Store::new(&dir);
+    let start = std::sync::Barrier::new(8);
+    let failures: Vec<String> = std::thread::scope(|scope| {
+        let (store, start) = (&store, &start);
+        let writers: Vec<_> = (0..8u8)
+            .map(|writer| {
+                scope.spawn(move || {
+                    let payload = vec![writer; 4_096 + usize::from(writer) * 512];
+                    let mut failures = Vec::new();
+                    for _ in 0..300 {
+                        start.wait();
+                        if let Err(error) = store.save_roster(518, &payload) {
+                            failures.push(format!("writer {writer}: {error:#}"));
+                        }
+                        let published = std::fs::read(store.roster_path(518))
+                            .expect("the target exists throughout");
+                        if !is_a_complete_payload(&published) {
+                            failures.push(format!(
+                                "writer {writer} read {} bytes that are no writer's payload",
+                                published.len()
+                            ));
+                        }
+                    }
+                    failures
+                })
+            })
+            .collect();
+        writers
+            .into_iter()
+            .flat_map(|handle| handle.join().expect("no writer thread panics"))
+            .collect()
+    });
+
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    assert_eq!(
+        entries(&dir.join("rosters")),
+        ["518.xlsx"],
+        "no tmp file is left behind"
+    );
     std::fs::remove_dir_all(&dir).expect("cleanup");
 }
 
