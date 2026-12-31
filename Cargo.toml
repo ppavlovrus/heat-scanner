@@ -1,13 +1,20 @@
-[package]
-name = "heat-scanner"
+[workspace]
+resolver = "3"
+members = ["crates/heat-core", "crates/heat-cli"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.98.0"
-description = "Polite CLI scanner for heat-online.ru tournament data (HEAT = Hyper Elo and Tournaments)"
 
-[dependencies]
-anyhow = "1.0.105"
+[workspace.dependencies]
+# Workspace crates
+heat-core = { path = "crates/heat-core" }
+
+# CLI
 clap = { version = "4.6.10", features = ["derive"] }
+
+# HTTP
 reqwest = { version = "0.13.5", default-features = false, features = [
     "blocking",
     "json",
@@ -16,21 +23,30 @@ reqwest = { version = "0.13.5", default-features = false, features = [
     "charset",
     "http2",
 ] }
+
+# Serialization
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+
+# Error handling
+anyhow = "1.0.105"
 thiserror = "2.0.24"
+
+# Time
 time = { version = "0.3.55", default-features = false, features = [
     "std",
     "formatting",
     "parsing",
     "macros",
 ] }
+
+# Observability
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 
-[lints.rust]
+[workspace.lints.rust]
 unsafe_code = "forbid"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 unwrap_used = "warn"

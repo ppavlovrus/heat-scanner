@@ -9,10 +9,10 @@ use time::format_description::well_known::Rfc3339;
 use time::macros::format_description;
 use time::{Duration, OffsetDateTime, UtcOffset};
 
-use crate::api::{EventFilter, HeatClient};
-use crate::config::Config;
-use crate::models::{City, Event, EventStatus, GameSystem, Registration};
-use crate::store::Store;
+use heat_core::api::{EventFilter, HeatClient};
+use heat_core::config::Config;
+use heat_core::models::{City, Event, EventStatus, GameSystem, Registration};
+use heat_core::store::Store;
 
 /// Aliases so `--system wh40k` works; dictionary names always work too.
 const SYSTEM_ALIASES: &[(&str, &str)] = &[

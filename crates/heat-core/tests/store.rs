@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use heat_scanner::models::{Event, Registration};
-use heat_scanner::store::Store;
+use heat_core::models::{Event, Registration};
+use heat_core::store::Store;
 
 fn temp_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("heat-scanner-test-{tag}-{}", std::process::id()));

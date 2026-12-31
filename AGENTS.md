@@ -1,22 +1,23 @@
 # AGENTS.md — heat-scanner contract
 
-A single-binary Rust CLI that harvests tournament data from
+A Cargo workspace that harvests tournament data from
 [heat-online.ru](https://heat-online.ru) (HEAT = Hyper Elo and Tournaments)
-through its public REST API — no HTML scraping. Three commands: `upcoming`
-(public events window), `scan` (incremental harvest of finished
+through its public REST API — no HTML scraping. `heat-core` is the client
+library; `heat-cli` is the `heat-scanner` binary with three commands:
+`upcoming` (public events window), `scan` (incremental harvest of finished
 tournaments), `event <id>` (one tournament in depth).
 
 ## Map
 
 | Path | Role |
 |---|---|
-| `src/main.rs` | CLI surface (clap derive) and dispatch |
-| `src/config.rs` | env + optional `.env`; credentials come only from the environment |
-| `src/models.rs` | wire models; unknown fields survive in `extra` via `#[serde(flatten)]`, so stored JSON is lossless |
-| `src/api.rs` | the only HTTP module — sequential, throttled, retrying (see below) |
-| `src/store.rs` | `data/` output: `events.json` merged by id, per-event files, atomic writes |
-| `src/commands.rs` | subcommand implementations and printing |
-| `tests/fixtures/` | captured live API responses (no token material, no credentials) |
+| `crates/heat-core/src/config.rs` | env + optional `.env`; credentials come only from the environment |
+| `crates/heat-core/src/models.rs` | wire models; unknown fields survive in `extra` via `#[serde(flatten)]`, so stored JSON is lossless |
+| `crates/heat-core/src/api.rs` | the only HTTP module — sequential, throttled, retrying (see below) |
+| `crates/heat-core/src/store.rs` | `data/` output: `events.json` merged by id, per-event files, atomic writes |
+| `crates/heat-cli/src/main.rs` | CLI surface (clap derive) and dispatch |
+| `crates/heat-cli/src/commands.rs` | subcommand implementations and printing |
+| `crates/heat-core/tests/fixtures/` | captured live API responses (no token material, no credentials) |
 | `tools/harness/` | hard layer copied from `agentic_development_base` — do not diverge locally |
 
 ## The politeness contract (the main invariant)
@@ -52,6 +53,8 @@ self-tests it. Upstream harness updates are re-copied wholesale.
 
 ## Conventions
 
+- Workspace boundary: `heat-core` returns data and logs through `tracing`;
+  printing lives in `heat-cli` only — it is the CLI edge.
 - Errors: typed `ApiError` (thiserror) in `api.rs`; `anyhow` above it.
 - Wire time is RFC 3339 strings; parsed only for display (MSK, UTC+3).
 - `scan` is incremental (existing per-event files are skipped); `event`

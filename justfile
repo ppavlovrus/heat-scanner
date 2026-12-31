@@ -16,18 +16,19 @@ hooks:
 harness-test:
     @./tools/harness/gate --selftest
 
-# Quality gate: formatting + lints + tests. Run before every commit.
+# Quality gate: formatting + lints + tests across every crate. Run before
+# every commit. `--all-features` keeps feature-gated code compiled.
 check:
     cargo fmt --all -- --check
-    cargo clippy --all-targets -- -D warnings
-    cargo test
+    cargo clippy --workspace --all-targets --all-features -- -D warnings
+    cargo test --workspace --all-features
 
 # Tests only (offline: fixtures + temp dirs, no network)
 test:
-    cargo test
+    cargo test --workspace --all-features
 
 lint:
-    cargo clippy --all-targets -- -D warnings
+    cargo clippy --workspace --all-targets --all-features -- -D warnings
 
 fmt:
     cargo fmt --all

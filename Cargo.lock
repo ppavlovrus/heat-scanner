@@ -415,18 +415,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 
 [[package]]
-name = "heat-scanner"
+name = "heat-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "heat-core",
+ "time",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "heat-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
  "reqwest",
  "serde",
  "serde_json",
  "thiserror",
  "time",
  "tracing",
- "tracing-subscriber",
 ]
 
 [[package]]

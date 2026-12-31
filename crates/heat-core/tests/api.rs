@@ -6,7 +6,7 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
 
-use heat_scanner::api::{ApiError, HeatClient};
+use heat_core::api::{ApiError, HeatClient};
 
 fn response(status_line: &str, body: &str) -> String {
     format!(

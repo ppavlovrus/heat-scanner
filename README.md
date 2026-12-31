@@ -37,6 +37,12 @@ data/registrations/<id>.json   # who played: members, factions, elo
 data/rosters/<id>.xlsx         # army lists exported from the site
 ```
 
+## Layout
+
+A Cargo workspace: `crates/heat-core` is the library (wire models, the
+polite HTTP client, configuration, storage) and `crates/heat-cli` is the
+`heat-scanner` binary, a thin layer over the core.
+
 ## Politeness
 
 One request at a time, >=400 ms apart, 30 s timeout, up to 3 attempts on
@@ -50,5 +56,5 @@ just check         # fmt + clippy -D warnings + offline tests
 just harness-test  # enforcement layer self-tests
 ```
 
-Tests run against captured fixtures in `tests/fixtures/` — no network
-needed.
+Tests run against captured fixtures in `crates/heat-core/tests/fixtures/`
+— no network needed.

@@ -1,0 +1,23 @@
+[package]
+name = "heat-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Polite CLI scanner for heat-online.ru tournament data (HEAT = Hyper Elo and Tournaments)"
+
+# The published name of the tool: `heat-scanner --version` and the README
+# instructions stay the same across the workspace split.
+[[bin]]
+name = "heat-scanner"
+path = "src/main.rs"
+
+[dependencies]
+heat-core.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+time.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

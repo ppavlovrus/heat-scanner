@@ -1,6 +1,6 @@
 //! Wire models against captured live responses (offline, fixtures only).
 
-use heat_scanner::models::{City, Event, GameSystem, Location, Registration, TokenResponse};
+use heat_core::models::{City, Event, GameSystem, Location, Registration, TokenResponse};
 
 fn fixture(name: &str) -> String {
     std::fs::read_to_string(format!("tests/fixtures/{name}")).expect("fixture is committed")
