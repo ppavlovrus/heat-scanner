@@ -72,7 +72,8 @@ logged, never printed. Tokens live in memory only.
   other than 429 about one event is one row of `export_rosters`,
   anything systemic (5xx, 429, network, credentials) aborts the call.
   Arguments rmcp itself cannot deserialize (a wrong type) never reach the
-  tool: rmcp answers them as a protocol error.
+  tool: rmcp answers them itself, as a tool error reading `failed to
+  deserialize parameters: …` — not as a protocol error.
 - Annotations are honest: `list_events`/`get_event` are read-only;
   `export_rosters` writes files (`readOnlyHint: false`,
   `destructiveHint: false`, idempotent). Write operations on HEAT itself

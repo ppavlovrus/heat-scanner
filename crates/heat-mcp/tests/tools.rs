@@ -353,6 +353,15 @@ async fn list_events_rejects_bad_arguments_and_unknown_names() {
     )
     .await;
 
+    // A wrong type never reaches the tool: rmcp answers it itself, as a
+    // tool error the client receives as a result — not a protocol error.
+    let error = h.err("list_events", json!({"days": "many"})).await;
+    assert!(
+        error.contains("failed to deserialize parameters"),
+        "{error}"
+    );
+    assert!(h.mock.requests().is_empty(), "nothing was requested");
+
     let error = h.err("list_events", json!({"days": 400})).await;
     assert!(error.contains("days must be 1 to 366, got 400"), "{error}");
     assert!(h.mock.requests().is_empty(), "nothing was requested");

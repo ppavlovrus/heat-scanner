@@ -2,7 +2,8 @@
 //! Every one of them becomes a tool error — `isError` with a message the
 //! agent can act on — never a panic: the server outlives any HEAT
 //! failure. Arguments rmcp itself cannot deserialize (a wrong type) never
-//! reach the tool: rmcp answers them as a protocol error.
+//! reach the tool: rmcp answers them itself, as a tool error reading
+//! `failed to deserialize parameters: …`.
 
 use rmcp::handler::server::tool::IntoCallToolResult;
 use rmcp::model::{CallToolResponse, CallToolResult, ContentBlock};
