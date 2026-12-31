@@ -1,6 +1,10 @@
 //! Wire models against captured live responses (offline, fixtures only).
 
-use heat_scanner::models::{City, Event, GameSystem, Location, Registration, TokenResponse};
+use std::collections::BTreeMap;
+
+use heat_core::models::{
+    City, Event, GameSystem, Location, LoginRequest, RefreshRequest, Registration, TokenResponse,
+};
 
 fn fixture(name: &str) -> String {
     std::fs::read_to_string(format!("tests/fixtures/{name}")).expect("fixture is committed")
@@ -51,6 +55,36 @@ fn token_fixture_keeps_user_payload_in_extra() {
     assert_eq!(token.access_token, "fixture-access-token");
     assert!(token.extra.contains_key("user"));
     assert!(token.extra.contains_key("expires_in"));
+}
+
+#[test]
+fn debug_output_never_shows_tokens_or_passwords() {
+    // Distinctive values: a leaked one cannot hide inside another field.
+    let tokens = TokenResponse {
+        access_token: "leak-canary-access".to_owned(),
+        refresh_token: "leak-canary-refresh".to_owned(),
+        extra: BTreeMap::new(),
+    };
+    let login = LoginRequest {
+        username: "user@example.com",
+        password: "leak-canary-password",
+    };
+    let refresh = RefreshRequest {
+        refresh_token: "leak-canary-refresh",
+    };
+    let rendered = format!("{tokens:?} {login:?} {refresh:?}");
+    for secret in [
+        "leak-canary-access",
+        "leak-canary-refresh",
+        "leak-canary-password",
+    ] {
+        assert!(
+            !rendered.contains(secret),
+            "{secret} leaked through Debug: {rendered}"
+        );
+    }
+    // The identifier is not a secret and stays visible: Debug is still useful.
+    assert!(rendered.contains("user@example.com"), "{rendered}");
 }
 
 #[test]

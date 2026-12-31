@@ -1,0 +1,28 @@
+[package]
+name = "heat-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "HEAT (heat-online.ru) client core: wire models, a polite API client, configuration and the local data store"
+
+[features]
+# Mock HEAT server and fixture loader for the integration tests of this
+# crate and of the front-ends built on it; never on in a release build.
+test-support = []
+
+[dependencies]
+anyhow.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+# Self-dependency: turns `test-support` on for this crate's own tests,
+# so a plain `cargo test` works without `--all-features`.
+heat-core = { path = ".", features = ["test-support"] }
+
+[lints]
+workspace = true

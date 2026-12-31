@@ -5,49 +5,30 @@
 use std::collections::BTreeMap;
 
 use anyhow::{Context, Result, bail};
-use time::format_description::well_known::Rfc3339;
-use time::macros::format_description;
-use time::{Duration, OffsetDateTime, UtcOffset};
+use time::{Duration, OffsetDateTime};
 
-use crate::api::{EventFilter, HeatClient};
-use crate::config::Config;
-use crate::models::{City, Event, EventStatus, GameSystem, Registration};
-use crate::store::Store;
+use heat_core::api::{EventFilter, HeatClient};
+use heat_core::config::Config;
+use heat_core::dates::{display_date, rfc3339};
+use heat_core::models::{Event, Registration, status_names};
+use heat_core::store::Store;
 
-/// Aliases so `--system wh40k` works; dictionary names always work too.
-const SYSTEM_ALIASES: &[(&str, &str)] = &[
-    ("wh40k", "Warhammer 40000"),
-    ("40k", "Warhammer 40000"),
-    ("aos", "Age of Sigmar"),
-];
+/// What HEAT sees in `User-Agent`: the published tool name and version.
+const USER_AGENT: &str = concat!("heat-scanner/", env!("CARGO_PKG_VERSION"));
 
 /// Statuses whose tournaments carry final data worth harvesting.
 const HARVEST_STATUS_CODES: &[&str] = &["finished", "results_published"];
 
-/// Display timezone: the audience is Russian; MSK has no daylight saving.
-fn msk() -> UtcOffset {
-    UtcOffset::from_hms(3, 0, 0).expect("UTC+3 is a valid offset")
+/// A client for one run. No credentials are stored inside it: the CLI
+/// logs in explicitly and exactly once (`login`), so a rejected token
+/// ends the run instead of starting a new session.
+fn client(cfg: &Config) -> Result<HeatClient> {
+    Ok(HeatClient::new(&cfg.base_url, USER_AGENT, None)?)
 }
 
-/// `2027-01-09T06:30:00Z` -> `2027-01-09 09:30` (MSK); the raw string if
-/// the API ever sends something RFC 3339 cannot parse.
-fn display_date(iso: &str) -> String {
-    const DATE_TIME: &[time::format_description::FormatItem<'static>] =
-        format_description!("[year]-[month]-[day] [hour]:[minute]");
-    match OffsetDateTime::parse(iso, &Rfc3339) {
-        Ok(moment) => moment
-            .to_offset(msk())
-            .format(DATE_TIME)
-            .unwrap_or_else(|_| iso.to_owned()),
-        Err(_) => iso.to_owned(),
-    }
-}
-
-/// A moment as the wire format (date-time params are RFC 3339).
-fn rfc3339(moment: OffsetDateTime) -> String {
-    moment
-        .format(&Rfc3339)
-        .expect("RFC 3339 formatting is total for valid datetimes")
+/// A dictionary hit, or an error that names what was looked up.
+fn found<T>(item: Option<T>, what: &str, name: &str) -> Result<T> {
+    item.with_context(|| format!("{what} {name:?} is not in the HEAT dictionary"))
 }
 
 /// Optional slot count for display: absent or the site's negative
@@ -55,40 +36,7 @@ fn rfc3339(moment: OffsetDateTime) -> String {
 fn opt(value: Option<i64>) -> String {
     value
         .filter(|v| *v >= 0)
-        .map(|v| v.to_string())
-        .unwrap_or_else(|| "-".to_owned())
-}
-
-/// Case-insensitive dictionary lookup by name (Unicode-aware: names are
-/// Russian).
-fn find_by_name<T: Clone>(query: &str, items: &[T], name: fn(&T) -> &str) -> Option<T> {
-    let want = query.trim().to_lowercase();
-    items
-        .iter()
-        .find(|item| name(item).to_lowercase() == want)
-        .cloned()
-}
-
-fn resolve_city(client: &mut HeatClient, name: &str) -> Result<City> {
-    find_by_name(name, &client.cities()?, |city| &city.city_name)
-        .with_context(|| format!("city {name:?} is not in the HEAT dictionary"))
-}
-
-fn resolve_system(client: &mut HeatClient, name: &str) -> Result<GameSystem> {
-    let canonical = SYSTEM_ALIASES
-        .iter()
-        .find_map(|(alias, full)| name.eq_ignore_ascii_case(alias).then_some(*full))
-        .unwrap_or(name);
-    find_by_name(canonical, &client.systems()?, |system| &system.system_name)
-        .with_context(|| format!("system {name:?} is not in the HEAT dictionary"))
-}
-
-/// Dictionary display names by status id.
-fn status_names(statuses: &[EventStatus]) -> BTreeMap<u64, String> {
-    statuses
-        .iter()
-        .map(|status| (status.event_status_id, status.event_status_value.clone()))
-        .collect()
+        .map_or_else(|| "-".to_owned(), |v| v.to_string())
 }
 
 /// Login with the configured credentials; authed commands call this once
@@ -104,10 +52,15 @@ fn login(cfg: &Config, client: &mut HeatClient, for_what: &str) -> Result<()> {
 }
 
 /// `upcoming`: a public window query, printed as a table.
+///
+/// # Errors
+///
+/// When the city or system is not in the HEAT dictionaries or any HEAT
+/// request fails.
 pub fn upcoming(cfg: &Config, city: &str, days: u32, system: &str) -> Result<()> {
-    let mut client = HeatClient::new(&cfg.base_url)?;
-    let city = resolve_city(&mut client, city)?;
-    let system = resolve_system(&mut client, system)?;
+    let mut client = client(cfg)?;
+    let city = found(client.city_by_name(city)?, "city", city)?;
+    let system = found(client.system_by_name(system)?, "system", system)?;
 
     let now = OffsetDateTime::now_utc();
     let filter = EventFilter {
@@ -155,8 +108,13 @@ pub fn upcoming(cfg: &Config, city: &str, days: u32, system: &str) -> Result<()>
 /// `scan`: incremental harvest of finished tournaments in a lookback
 /// window. Per-event API failures warn and continue; storage failures
 /// abort the run.
+///
+/// # Errors
+///
+/// When credentials are missing, the login or a dictionary lookup
+/// fails, the window query fails, or a storage write fails.
 pub fn scan(cfg: &Config, city: Option<&str>, days: u32, system: Option<&str>) -> Result<()> {
-    let mut client = HeatClient::new(&cfg.base_url)?;
+    let mut client = client(cfg)?;
     login(cfg, &mut client, "scan")?;
 
     let statuses = client.event_statuses()?;
@@ -172,14 +130,14 @@ pub fn scan(cfg: &Config, city: Option<&str>, days: u32, system: Option<&str>) -
     }
     let names = status_names(&statuses);
 
-    let city_id = city
-        .map(|name| resolve_city(&mut client, name))
-        .transpose()?
-        .map(|c| c.city_id);
-    let system_id = system
-        .map(|name| resolve_system(&mut client, name))
-        .transpose()?
-        .map(|s| s.system_id);
+    let city_id = match city {
+        Some(name) => Some(found(client.city_by_name(name)?, "city", name)?.city_id),
+        None => None,
+    };
+    let system_id = match system {
+        Some(name) => Some(found(client.system_by_name(name)?, "system", name)?.system_id),
+        None => None,
+    };
     let now = OffsetDateTime::now_utc();
     // shortcut: the window filters on start_date — a tournament that
     // started before the window but ended inside it is skipped; fine
@@ -255,8 +213,14 @@ pub fn scan(cfg: &Config, city: Option<&str>, days: u32, system: Option<&str>) -
 }
 
 /// `event`: one tournament in depth — record, registrations, roster.
+///
+/// # Errors
+///
+/// When credentials are missing, the login, the event fetch or the
+/// registrations fetch fails, or a storage write fails. A missing roster
+/// export is only a warning.
 pub fn event(cfg: &Config, event_id: u64) -> Result<()> {
-    let mut client = HeatClient::new(&cfg.base_url)?;
+    let mut client = client(cfg)?;
     login(cfg, &mut client, "the event command")?;
 
     let event = client
@@ -345,8 +309,7 @@ fn print_registration(registration: &Registration) {
         let faction = member.faction.clone().unwrap_or_else(|| "-".to_owned());
         let elo = member
             .current_elo
-            .map(|elo| elo.to_string())
-            .unwrap_or_else(|| "-".to_owned());
+            .map_or_else(|| "-".to_owned(), |elo| elo.to_string());
         println!("    {name}{place} — {faction}, elo {elo}");
     }
 }

@@ -5,7 +5,8 @@ use anyhow::Result;
 use clap::{Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
-use heat_scanner::{commands, config};
+use heat_cli::commands;
+use heat_core::config;
 
 #[derive(Debug, Parser)]
 #[command(
